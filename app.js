@@ -1,4 +1,4 @@
-
+const sensorStatus = document.getElementById("sensorStatus");
 const systemState = document.getElementById("systemState");
 const systemDetail = document.getElementById("systemDetail");
 const diamondState = document.getElementById("diamondState");
@@ -291,3 +291,41 @@ addEvent(
 );
 
 updateInterface();
+
+const client = mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+
+client.on("connect", () => {
+  console.log("MQTT connecté");
+
+  sensorStatus.textContent = "MQTT connecté";
+
+  client.subscribe("ecrin/karla/etat");
+
+  addEvent(
+    "Connexion MQTT",
+    "Connexion au broker établie."
+  );
+});
+
+client.on("message", (topic, message) => {
+  const etat = message.toString().trim();
+
+  console.log("Message reçu :", etat);
+
+  if (etat === "ALERTE") {
+    simulateTheft();
+  }
+
+  if (etat === "SECURISE") {
+    resetAlarm();
+  }
+});
+
+client.on("offline", () => {
+  sensorStatus.textContent = "MQTT déconnecté";
+});
+
+client.on("error", (error) => {
+  console.log("Erreur MQTT :", error);
+  sensorStatus.textContent = "Erreur de connexion";
+});
